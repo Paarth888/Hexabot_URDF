@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<robot name="hexapod">
+
+  <!-- ================= BASE ================= -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://hexapod_robot/meshes/Frame.stl"/>
+      </geometry>
+    </visual>
+  </link>
+
+  <!-- ================= COXA ================= -->
+  <link name="coxa_1">
+    <visual>
+      <geometry>
+        <mesh filename="package://hexapod_robot/meshes/CoxaSide1_625ZZ.stl"/>
+      </geometry>
+    </visual>
+  </link>
+
+  <!-- ================= FEMUR ================= -->
+  <link name="femur_1">
+    <visual>
+      <geometry>
+        <mesh filename="package://hexapod_robot/meshes/FemurSide1_625ZZ.stl"/>
+      </geometry>
+    </visual>
+  </link>
+
+  <!-- ================= TIBIA ================= -->
+  <link name="tibia_1">
+    <visual>
+      <geometry>
+        <mesh filename="package://hexapod_robot/meshes/TibiaTop.stl"/>
+      </geometry>
+    </visual>
+  </link>
+
+  <!-- ================= JOINTS ================= -->
+
+  <!-- Base → Coxa -->
+  <joint name="joint_coxa_1" type="revolute">
+    <parent link="base_link"/>
+    <child link="coxa_1"/>
+    <origin xyz="0.15 0.1 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.57" upper="1.57" effort="10" velocity="1"/>
+  </joint>
+
+  <!-- Coxa → Femur -->
+  <joint name="joint_femur_1" type="revolute">
+    <parent link="coxa_1"/>
+    <child link="femur_1"/>
+    <origin xyz="0.04 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="10" velocity="1"/>
+  </joint>
+
+  <!-- Femur → Tibia -->
+  <joint name="joint_tibia_1" type="revolute">
+    <parent link="femur_1"/>
+    <child link="tibia_1"/>
+    <origin xyz="0.08 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="10" velocity="1"/>
+  </joint>
+
+</robot>

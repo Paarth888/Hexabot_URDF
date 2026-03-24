@@ -1,0 +1,63 @@
+[0.566s] Invoking command in '/home/paarth/hexapod_ws/src/hexapod_robot': PYTHONPATH=/home/paarth/hexapod_ws/build/hexapod_robot/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/paarth/hexapod_ws/install/hexapod_robot/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/hexapod_robot build --build-base /home/paarth/hexapod_ws/build/hexapod_robot/build install --record /home/paarth/hexapod_ws/build/hexapod_robot/install.log --single-version-externally-managed install_data
+[0.771s] running egg_info
+[0.771s] creating ../../build/hexapod_robot/hexapod_robot.egg-info
+[0.772s] writing ../../build/hexapod_robot/hexapod_robot.egg-info/PKG-INFO
+[0.772s] writing dependency_links to ../../build/hexapod_robot/hexapod_robot.egg-info/dependency_links.txt
+[0.772s] writing entry points to ../../build/hexapod_robot/hexapod_robot.egg-info/entry_points.txt
+[0.772s] writing requirements to ../../build/hexapod_robot/hexapod_robot.egg-info/requires.txt
+[0.772s] writing top-level names to ../../build/hexapod_robot/hexapod_robot.egg-info/top_level.txt
+[0.772s] writing manifest file '../../build/hexapod_robot/hexapod_robot.egg-info/SOURCES.txt'
+[0.774s] reading manifest file '../../build/hexapod_robot/hexapod_robot.egg-info/SOURCES.txt'
+[0.774s] writing manifest file '../../build/hexapod_robot/hexapod_robot.egg-info/SOURCES.txt'
+[0.775s] running build
+[0.775s] running build_py
+[0.775s] creating /home/paarth/hexapod_ws/build/hexapod_robot/build
+[0.775s] creating /home/paarth/hexapod_ws/build/hexapod_robot/build/lib
+[0.776s] creating /home/paarth/hexapod_ws/build/hexapod_robot/build/lib/hexapod_robot
+[0.776s] copying hexapod_robot/__init__.py -> /home/paarth/hexapod_ws/build/hexapod_robot/build/lib/hexapod_robot
+[0.776s] running install
+[0.776s] running install_lib
+[0.777s] creating /home/paarth/hexapod_ws/install/hexapod_robot/lib/python3.10/site-packages/hexapod_robot
+[0.778s] copying /home/paarth/hexapod_ws/build/hexapod_robot/build/lib/hexapod_robot/__init__.py -> /home/paarth/hexapod_ws/install/hexapod_robot/lib/python3.10/site-packages/hexapod_robot
+[0.778s] byte-compiling /home/paarth/hexapod_ws/install/hexapod_robot/lib/python3.10/site-packages/hexapod_robot/__init__.py to __init__.cpython-310.pyc
+[0.779s] running install_data
+[0.779s] creating /home/paarth/hexapod_ws/install/hexapod_robot/share/ament_index
+[0.779s] creating /home/paarth/hexapod_ws/install/hexapod_robot/share/ament_index/resource_index
+[0.780s] creating /home/paarth/hexapod_ws/install/hexapod_robot/share/ament_index/resource_index/packages
+[0.780s] copying resource/hexapod_robot -> /home/paarth/hexapod_ws/install/hexapod_robot/share/ament_index/resource_index/packages
+[0.780s] copying package.xml -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot
+[0.781s] creating /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/urdf
+[0.781s] copying urdf/hexapod.urdf -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/urdf
+[0.781s] creating /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/launch
+[0.781s] copying launch/display.launch.py -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/launch
+[0.782s] creating /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.782s] copying meshes/FrameSideServoHolder.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.782s] copying meshes/MicroswitchHolderRound.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.783s] copying meshes/CarapaceBack.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.784s] copying meshes/PowerCompartment.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.784s] copying meshes/ElectronicsPlate.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.785s] copying meshes/CarapaceMid.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.785s] copying meshes/LegRib.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.786s] copying meshes/ControllerPlate.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.786s] copying meshes/ServoJoint.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.787s] copying meshes/Frame.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.788s] copying meshes/CoxaSide2_8holes.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.788s] copying meshes/StandLeg.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.788s] copying meshes/PowerCompDoor.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.789s] copying meshes/TibiaBottomLong.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.789s] copying meshes/FemurSide2_8Holes.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.790s] copying meshes/LegShield.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.791s] copying meshes/Tip.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.791s] copying meshes/SwitchCover.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.792s] copying meshes/Stand.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.792s] copying meshes/FrameCenterServoHolder.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.793s] copying meshes/CoxaSide1_625ZZ.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.794s] copying meshes/TibiaTop.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.794s] copying meshes/Claw.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.798s] copying meshes/FemurSide1_625ZZ.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.799s] copying meshes/CarapaceFront.stl -> /home/paarth/hexapod_ws/install/hexapod_robot/share/hexapod_robot/meshes
+[0.800s] running install_egg_info
+[0.802s] Copying ../../build/hexapod_robot/hexapod_robot.egg-info to /home/paarth/hexapod_ws/install/hexapod_robot/lib/python3.10/site-packages/hexapod_robot-0.0.0-py3.10.egg-info
+[0.803s] running install_scripts
+[0.824s] writing list of installed files to '/home/paarth/hexapod_ws/build/hexapod_robot/install.log'
+[0.848s] Invoked command in '/home/paarth/hexapod_ws/src/hexapod_robot' returned '0': PYTHONPATH=/home/paarth/hexapod_ws/build/hexapod_robot/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/paarth/hexapod_ws/install/hexapod_robot/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/hexapod_robot build --build-base /home/paarth/hexapod_ws/build/hexapod_robot/build install --record /home/paarth/hexapod_ws/build/hexapod_robot/install.log --single-version-externally-managed install_data
