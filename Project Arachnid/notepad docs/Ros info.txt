@@ -1,0 +1,27 @@
+REFERENCE LINKS
+https://github.com/UniversalRobots/Universal_Robots_ROS2_Gazebo_Simulation/tree/humble/ur_simulation_gazebo (GAZEBO SIMULATION)
+https://github.com/UniversalRobots/Universal_Robots_ROS2_Description (URDF)
+
+Clone these repos in your system using git clone -b humble <link>
+(clone them in src)
+
+
+to launch gazebo
+colcon build
+source install/setup.bash
+ros2 launch ur_simulation_gazebo ur_sim_control.launch.py
+
+to actually use the command, folder name is critical but since im working in wsl, I cant open the file linked in vs and see the repositories that I cloned from git. so im sticking to the name from the official git repo that I used sonce they're practically the same.
+
+now run the command
+"ros2 control list_controllers" //to verify whether the controllers are active or not (THEY'RE FKIN ACTIVE)(LESSSSGOOOOOOOO)
+**ros2 launch ur_simulation_gazebo ur_sim_moveit.launch.py
+
+Creating A package**
+
+create a repo
+then a subfolder called src
+ros2 pkg create --build-type ament_cmake <name of the package>
+
+Cmakelists.txt tells colcon how to process our files
+package.xml tells dependencies

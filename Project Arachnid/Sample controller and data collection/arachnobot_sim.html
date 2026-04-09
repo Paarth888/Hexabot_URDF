@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArachnoBot — Live Keyboard Simulation</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{
+  --bg:#07090c;--s1:#0d1117;--s2:#161b22;--s3:#21262d;
+  --b1:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.13);
+  --tx:#e6edf3;--mt:#7d8590;
+  --acc:#00d4aa;--acc2:#388bfd;
+  --ok:#3fb950;--warn:#d29922;--err:#f85149;
+  --l1:#ff6b6b;--l2:#ffa94d;--l3:#ffd43b;
+  --l4:#69db7c;--l5:#74c0fc;--l6:#da77f2;
+  --m:JetBrains Mono,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:var(--m);font-size:12px;}
+.shell{display:grid;grid-template-columns:1fr 260px;grid-template-rows:40px 1fr;height:100vh;}
+
+/* topbar */
+.tb{grid-column:1/-1;background:var(--s1);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 14px;gap:10px;}
+.logo{font-weight:600;font-size:12px;color:var(--acc);}
+.pill{display:flex;align-items:center;gap:4px;font-size:9px;padding:2px 8px;border-radius:20px;border:1px solid var(--b2);color:var(--mt);}
+.dot{width:5px;height:5px;border-radius:50%;}
+@keyframes bk{0%,100%{opacity:1}50%{opacity:.15}}
+.dok{background:var(--ok);animation:bk 1.8s ease-in-out infinite;}
+.derr{background:var(--err);}
+.dwarn{background:var(--warn);}
+.ml{margin-left:auto;display:flex;gap:6px;}
+.tbb{font-size:9px;padding:3px 10px;border-radius:4px;border:1px solid var(--b2);background:transparent;color:var(--mt);cursor:pointer;font-family:var(--m);transition:.1s;}
+.tbb:hover{border-color:var(--acc);color:var(--acc);}
+.tbb.act{background:var(--acc);color:#000;border-color:var(--acc);font-weight:600;}
+.tbb.red{background:var(--err);color:#fff;border-color:var(--err);}
+
+/* main canvas */
+.canvas-wrap{position:relative;background:#070a0d;}
+#sim{display:block;width:100%;height:100%;}
+
+/* mode overlay */
+#mode-overlay{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:0;border:1px solid var(--b2);border-radius:7px;overflow:hidden;}
+.mo-btn{font-size:10px;padding:5px 16px;background:transparent;color:var(--mt);border:none;cursor:pointer;font-family:var(--m);transition:.1s;white-space:nowrap;}
+.mo-btn.sel{background:var(--acc);color:#000;font-weight:600;}
+
+/* key hints overlay */
+#hints{position:absolute;bottom:10px;left:10px;display:flex;flex-direction:column;gap:4px;pointer-events:none;}
+.hint-row{display:flex;gap:5px;align-items:center;}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;background:var(--s2);border:1px solid var(--b2);border-radius:4px;font-size:9px;color:var(--tx);}
+.key.active{background:var(--acc);color:#000;border-color:var(--acc);}
+.key.neutral{background:var(--s3);}
+.hint-lbl{font-size:9px;color:var(--mt);}
+.hint-sep{width:1px;height:14px;background:var(--b2);margin:0 3px;}
+
+/* right panel */
+.rpanel{background:var(--s1);border-left:1px solid var(--b1);overflow-y:auto;padding:10px;}
+.rph{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mt);margin-bottom:7px;}
+.sdiv{height:1px;background:var(--b1);margin:8px 0;}
+
+/* leg selector */
+.leg-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:8px;}
+.ltab{padding:5px 3px;border-radius:4px;border:1px solid var(--b2);text-align:center;cursor:pointer;font-size:9px;color:var(--mt);transition:.1s;}
+.ltab:hover{border-color:var(--b3);color:var(--tx);}
+.ltab.sel{border-color:var(--lc,var(--acc));background:rgba(255,255,255,.04);color:var(--lc,var(--acc));}
+
+/* joint sliders */
+.jrow{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+.jlbl{font-size:9px;color:var(--mt);min-width:38px;}
+.jval{font-size:9px;font-weight:500;min-width:32px;text-align:right;}
+.jsub{font-size:8px;color:rgba(255,255,255,.2);}
+
+/* camera section */
+.cam-sec{background:rgba(0,212,170,.04);border-radius:6px;border:1px solid rgba(0,212,170,.15);padding:8px 9px;}
+
+/* status readouts */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.stat{background:var(--s2);border-radius:4px;padding:6px 8px;}
+.stat-l{font-size:8px;color:var(--mt);margin-bottom:2px;}
+.stat-v{font-size:12px;font-weight:600;}
+
+/* log */
+.logw{background:var(--bg);border:1px solid var(--b1);border-radius:4px;padding:6px;height:90px;overflow-y:auto;}
+.ll{padding:1px 0;font-size:9px;}
+.lts{color:rgba(255,255,255,.12);}
+.li{color:var(--acc2);}.lw{color:var(--warn);}.le{color:var(--err);}.lok{color:var(--ok);}
+
+/* teensy output */
+.out{background:var(--bg);border:1px solid var(--b1);border-radius:4px;padding:6px;font-size:9px;max-height:44px;overflow:hidden;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ok);}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- topbar -->
+<div class="tb">
+  <div class="logo">ArachnoBot Simulation</div>
+  <div class="pill"><div class="dot dok"></div>20 servos live</div>
+  <div class="pill" id="mode-pill"><div class="dot dwarn"></div><span id="mode-txt">WHOLE BOT</span></div>
+  <div class="pill" id="gait-pill"><div class="dot dok"></div><span id="gait-txt">TRIPOD</span></div>
+  <div class="ml">
+    <button class="tbb" onclick="resetBot()">Reset</button>
+    <button class="tbb red" onclick="eStop()">E-STOP</button>
+  </div>
+</div>
+
+<!-- sim canvas -->
+<div class="canvas-wrap">
+  <canvas id="sim"></canvas>
+
+  <div id="mode-overlay">
+    <button class="mo-btn sel" id="mob-whole" onclick="setControlMode('whole')">Whole bot (WASD)</button>
+    <button class="mo-btn" id="mob-leg" onclick="setControlMode('leg')">Individual leg (Tab)</button>
+    <button class="mo-btn" id="mob-cam" onclick="setControlMode('cam')">Camera (I/J/K/L)</button>
+  </div>
+
+  <div id="hints">
+    <div class="hint-row" id="wasd-hints">
+      <span class="key" id="k-w">W</span><span class="hint-lbl">fwd</span>
+      <span class="hint-sep"></span>
+      <span class="key" id="k-a">A</span><span class="hint-lbl">left</span>
+      <span class="hint-sep"></span>
+      <span class="key" id="k-s">S</span><span class="hint-lbl">rev</span>
+      <span class="hint-sep"></span>
+      <span class="key" id="k-d">D</span><span class="hint-lbl">right</span>
+      <span class="hint-sep"></span>
+      <span class="key" id="k-q">Q</span><span class="hint-lbl">rot L</span>
+      <span class="hint-sep"></span>
+      <span class="key" id="k-e">E</span><span class="hint-lbl">rot R</span>
+      <span class="hint-sep"></span>
+      <span class="key neutral">Tab</span><span class="hint-lbl">switch leg</span>
+    </div>
+    <div class="hint-row" id="cam-hint-row">
+      <span class="key" id="k-i">I</span><span class="hint-lbl">tilt up</span>
+      <span class="hint-sep"></span>
+      <span class="key" id="k-k">K</span><span class="hint-lbl">tilt dn</span>
+      <span class="hint-sep"></span>
+      <span class="key" id="k-j">J</span><span class="hint-lbl">pan L</span>
+      <span class="hint-sep"></span>
+      <span class="key" id="k-l">L</span><span class="hint-lbl">pan R</span>
+    </div>
+  </div>
+</div>
+
+<!-- right panel -->
+<div class="rpanel">
+
+  <div class="rph">Control mode</div>
+  <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:8px;">
+    <div style="font-size:9px;color:var(--mt);line-height:1.5;" id="mode-desc">
+      WASD moves whole bot. Q/E rotate in place. Space = stop.
+    </div>
+  </div>
+
+  <div class="sdiv"></div>
+
+  <div class="rph">Individual legs</div>
+  <div class="leg-tabs" id="leg-tabs"></div>
+  <div id="leg-controls" style="display:none;">
+    <div style="font-size:9px;color:var(--acc);margin-bottom:6px;" id="sel-leg-name">Leg 1 — Front-left</div>
+    <div id="joint-sliders"></div>
+    <div style="font-size:8px;color:var(--mt);margin-top:4px;line-height:1.5;">
+      In leg mode: WASD controls joints.<br>W/S → Femur, A/D → Coxa, Q/E → Tibia
+    </div>
+  </div>
+
+  <div class="sdiv"></div>
+
+  <div class="rph">Camera — S19/S20</div>
+  <div class="cam-sec">
+    <div class="jrow">
+      <span class="jlbl">S19 Pan</span>
+      <input type="range" min="0" max="360" value="0" step="1" id="cam-pan-sl"
+        style="flex:1;accent-color:var(--acc)" oninput="setCamManual()">
+      <span class="jval" id="cam-pan-v" style="color:var(--acc)">0°</span>
+    </div>
+    <div class="jrow">
+      <span class="jlbl">S20 Tilt</span>
+      <input type="range" min="-45" max="90" value="0" step="1" id="cam-tilt-sl"
+        style="flex:1;accent-color:var(--acc2)" oninput="setCamManual()">
+      <span class="jval" id="cam-tilt-v" style="color:var(--acc2)">0°</span>
+    </div>
+    <div style="display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;">
+      <button class="tbb" id="sweep-btn" onclick="toggleSweep()">Auto sweep</button>
+      <button class="tbb" onclick="setCamPanTilt(0,0)">Reset</button>
+      <button class="tbb" onclick="setCamPanTilt(0,-45)">Look down</button>
+      <button class="tbb" onclick="setCamPanTilt(0,45)">Look fwd</button>
+    </div>
+  </div>
+
+  <div class="sdiv"></div>
+
+  <div class="rph">Gait</div>
+  <div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:4px;">
+    <button class="tbb act" id="g-trip" onclick="setGait('tripod',this)">Tripod</button>
+    <button class="tbb" id="g-wave" onclick="setGait('wave',this)">Wave</button>
+    <button class="tbb" id="g-ripple" onclick="setGait('ripple',this)">Ripple</button>
+    <button class="tbb" id="g-crawl" onclick="setGait('crawl',this)">Crawl</button>
+  </div>
+
+  <div class="sdiv"></div>
+
+  <div class="rph">Status</div>
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-l">Position X</div><div class="stat-v" id="st-x" style="color:var(--acc)">0.0</div></div>
+    <div class="stat"><div class="stat-l">Position Y</div><div class="stat-v" id="st-y" style="color:var(--acc)">0.0</div></div>
+    <div class="stat"><div class="stat-l">Heading</div><div class="stat-v" id="st-h" style="color:var(--acc2)">0°</div></div>
+    <div class="stat"><div class="stat-l">Speed</div><div class="stat-v" id="st-s" style="color:var(--ok)">0%</div></div>
+    <div class="stat"><div class="stat-l">Gait phase</div><div class="stat-v" id="st-g" style="color:var(--warn)">STAND</div></div>
+    <div class="stat"><div class="stat-l">Mode</div><div class="stat-v" id="st-m" style="color:var(--tx)">WHOLE</div></div>
+  </div>
+
+  <div class="sdiv"></div>
+  <div class="rph">Teensy CMD</div>
+  <div class="out" id="tsy-out">CMD: –</div>
+
+  <div class="sdiv"></div>
+  <div class="rph">Log</div>
+  <div class="logw" id="logw"></div>
+</div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+const LEGS = [
+  {n:'Front-left', s:'FL', a:-45, c:'#ff6b6b', J:[0,-20,-60]},
+  {n:'Mid-left',   s:'ML', a:-90, c:'#ffa94d', J:[0,-20,-60]},
+  {n:'Rear-left',  s:'RL', a:-135,c:'#ffd43b', J:[0,-20,-60]},
+  {n:'Rear-right', s:'RR', a:135, c:'#69db7c', J:[0,-20,-60]},
+  {n:'Mid-right',  s:'MR', a:90,  c:'#74c0fc', J:[0,-20,-60]},
+  {n:'Front-right',s:'FR', a:45,  c:'#da77f2', J:[0,-20,-60]},
+];
+const JNAMES=['Coxa','Femur','Tibia'];
+const JLIMITS=[[-90,90],[-60,60],[-120,0]];
+const JSTEP=[4,4,6];
+const JKEYS={w:1,s:1,a:0,d:0,q:2,e:2};
+const JDIR={w:1,s:-1,a:-1,d:1,q:-1,e:1};
+
+let bot={x:0,y:0,angle:0};
+let cam={pan:0,tilt:0};
+let ctrlMode='whole';
+let selLeg=0;
+let gait='tripod';
+let gaitPhase=0;
+let moving={w:false,a:false,s:false,d:false,q:false,e:false,i:false,j:false,k:false,l:false};
+let sweeping=false,sweepTimer=null;
+let stopped=true;
+let logs=[];
+let tNow=Date.now();
+let trailPoints=[];
+const TRAIL_MAX=80;
+
+// ── Build UI ───────────────────────────────────────────────────
+function buildLegTabs(){
+  const el=document.getElementById('leg-tabs');
+  el.innerHTML=LEGS.map((l,i)=>`
+    <div class="ltab ${i===0?'sel':''}" id="ltab-${i}"
+      style="--lc:${l.c}"
+      onclick="selectLeg(${i})">
+      <div style="font-weight:600;color:${l.c}">${l.s}</div>
+      <div style="font-size:8px;opacity:.6">${l.n.split('-')[0]}</div>
+    </div>`).join('');
+}
+
+function buildJointSliders(){
+  const leg=LEGS[selLeg];
+  const el=document.getElementById('joint-sliders');
+  document.getElementById('sel-leg-name').textContent=`Leg ${selLeg+1} — ${leg.n}`;
+  document.getElementById('sel-leg-name').style.color=leg.c;
+  el.innerHTML=JNAMES.map((jn,ji)=>`
+    <div class="jrow">
+      <span class="jlbl">${jn}</span>
+      <input type="range" min="${JLIMITS[ji][0]}" max="${JLIMITS[ji][1]}" value="${leg.J[ji]}" step="1"
+        style="flex:1;accent-color:${leg.c}"
+        id="jsl-${ji}"
+        oninput="setJointManual(${ji},+this.value)">
+      <span class="jval" id="jvl-${ji}" style="color:${leg.c}">${leg.J[ji]}°</span>
+    </div>
+    <div class="jsub" style="margin:-3px 0 4px 44px;">S${selLeg*3+ji+1}</div>
+  `).join('');
+}
+
+function selectLeg(i){
+  selLeg=i;
+  document.querySelectorAll('.ltab').forEach((t,ti)=>t.classList.toggle('sel',ti===i));
+  document.getElementById('leg-controls').style.display='block';
+  buildJointSliders();
+  log(`Leg ${i+1} (${LEGS[i].n}) selected`,'i');
+}
+
+function setJointManual(ji,v){
+  LEGS[selLeg].J[ji]=v;
+  document.getElementById(`jvl-${ji}`).textContent=v+'°';
+  updateTeensy();
+}
+
+// ── Control mode ───────────────────────────────────────────────
+function setControlMode(m){
+  ctrlMode=m;
+  document.getElementById('mob-whole').classList.toggle('sel',m==='whole');
+  document.getElementById('mob-leg').classList.toggle('sel',m==='leg');
+  document.getElementById('mob-cam').classList.toggle('sel',m==='cam');
+  const descs={
+    whole:'WASD moves whole bot. Q/E rotate in place. Space = stop.',
+    leg:`WASD controls selected leg joints.\nW/S: Femur  A/D: Coxa  Q/E: Tibia\nTab: cycle through legs`,
+    cam:'I/J/K/L pan and tilt the night vision camera.'
+  };
+  document.getElementById('mode-desc').textContent=descs[m];
+  document.getElementById('mode-txt').textContent={whole:'WHOLE BOT',leg:'LEG MODE',cam:'CAM MODE'}[m];
+  document.getElementById('st-m').textContent=m.toUpperCase();
+  document.getElementById('leg-controls').style.display=m==='leg'?'block':'none';
+  if(m==='leg') buildJointSliders();
+  log('Mode: '+m.toUpperCase(),'ok');
+}
+
+// ── Gait ───────────────────────────────────────────────────────
+// Tripod: legs 0,2,4 form group A; legs 1,3,5 form group B
+// Wave: legs lift in sequence 0→1→2→3→4→5
+// Ripple: 3 legs overlap, smoother than wave
+const GAIT_GROUPS={
+  tripod:[[0,2,4],[1,3,5]],
+  wave:[[0],[1],[2],[3],[4],[5]],
+  ripple:[[0,3],[1,4],[2,5]],
+  crawl:[[0],[3],[1],[4],[2],[5]],
+};
+let activeGroups=GAIT_GROUPS.tripod;
+let phaseCount=2;
+
+function setGait(g,btn){
+  gait=g;gaitPhase=0;
+  activeGroups=GAIT_GROUPS[g];
+  phaseCount=activeGroups.length;
+  document.querySelectorAll('#g-trip,#g-wave,#g-ripple,#g-crawl').forEach(b=>b.classList.remove('act'));
+  if(btn)btn.classList.add('act');
+  document.getElementById('gait-txt').textContent=g.toUpperCase();
+  log('Gait: '+g,'ok');
+}
+
+// ── Physics / gait animation ───────────────────────────────────
+const BODY_SPEED=1.8;
+const ROT_SPEED=2.5;
+const LIFT_H=18;
+const STRIDE_A=25;
+
+// Per-leg ground vs lift state
+let legState=LEGS.map(()=>({lift:0,phase:0}));
+
+function isMoving(){return Object.values(moving).some(v=>v);}
+
+function stepBot(dt){
+  if(!isMoving()){stopped=true;document.getElementById('st-s').textContent='0%';document.getElementById('st-g').textContent='STAND';return;}
+  stopped=false;
+  const sp=BODY_SPEED*dt*60/1000;
+  const ra=ROT_SPEED*dt*60/1000;
+
+  if(ctrlMode==='whole'){
+    if(moving.q)bot.angle-=ra;
+    if(moving.e)bot.angle+=ra;
+    const dx=moving.d?sp:moving.a?-sp:0;
+    const dy=moving.w?-sp:moving.s?sp:0;
+    const cos=Math.cos(bot.angle*Math.PI/180);
+    const sin=Math.sin(bot.angle*Math.PI/180);
+    bot.x+=dx*cos-dy*sin;
+    bot.y+=dx*sin+dy*cos;
+    document.getElementById('st-x').textContent=bot.x.toFixed(1);
+    document.getElementById('st-y').textContent=bot.y.toFixed(1);
+    document.getElementById('st-h').textContent=Math.round(bot.angle)+'°';
+    document.getElementById('st-s').textContent='100%';
+
+    // Animate gait on legs
+    gaitPhase=(gaitPhase+dt*0.006)%phaseCount;
+    const activeIdx=Math.floor(gaitPhase);
+    LEGS.forEach((_,li)=>{
+      const inSwing=activeGroups[activeIdx].includes(li);
+      const target=inSwing?1:0;
+      legState[li].lift+=(target-legState[li].lift)*0.25;
+    });
+    const dp=moving.w||moving.s||moving.a||moving.d;
+    animateLegServos(dp);
+    document.getElementById('st-g').textContent=gait.toUpperCase()+'·'+activeIdx;
+
+  } else if(ctrlMode==='leg'){
+    // WASD controls selected leg joints
+    const leg=LEGS[selLeg];
+    if(moving.w)leg.J[1]=Math.min(JLIMITS[1][1],leg.J[1]+JSTEP[1]);
+    if(moving.s)leg.J[1]=Math.max(JLIMITS[1][0],leg.J[1]-JSTEP[1]);
+    if(moving.a)leg.J[0]=Math.max(JLIMITS[0][0],leg.J[0]-JSTEP[0]);
+    if(moving.d)leg.J[0]=Math.min(JLIMITS[0][1],leg.J[0]+JSTEP[0]);
+    if(moving.q)leg.J[2]=Math.max(JLIMITS[2][0],leg.J[2]-JSTEP[2]);
+    if(moving.e)leg.J[2]=Math.min(JLIMITS[2][1],leg.J[2]+JSTEP[2]);
+    syncLegSliders();
+
+  } else if(ctrlMode==='cam'){
+    if(moving.j)cam.pan=(cam.pan-2+360)%360;
+    if(moving.l)cam.pan=(cam.pan+2)%360;
+    if(moving.i)cam.tilt=Math.min(90,cam.tilt+2);
+    if(moving.k)cam.tilt=Math.max(-45,cam.tilt-2);
+    syncCamSliders();
+  }
+  updateTeensy();
+}
+
+function animateLegServos(moving){
+  LEGS.forEach((leg,li)=>{
+    const lift=legState[li].lift;
+    leg.J[1]=-20+lift*30;
+    leg.J[2]=-60+lift*40;
+  });
+  syncAllSliders();
+}
+
+function syncLegSliders(){
+  const leg=LEGS[selLeg];
+  leg.J.forEach((v,ji)=>{
+    const sl=document.getElementById(`jsl-${ji}`);
+    const vl=document.getElementById(`jvl-${ji}`);
+    if(sl)sl.value=v;if(vl)vl.textContent=Math.round(v)+'°';
+  });
+}
+
+function syncAllSliders(){
+  if(ctrlMode==='leg') syncLegSliders();
+}
+
+function syncCamSliders(){
+  document.getElementById('cam-pan-sl').value=cam.pan;
+  document.getElementById('cam-tilt-sl').value=cam.tilt;
+  document.getElementById('cam-pan-v').textContent=Math.round(cam.pan)+'°';
+  document.getElementById('cam-tilt-v').textContent=Math.round(cam.tilt)+'°';
+}
+
+// ── Camera manual ──────────────────────────────────────────────
+function setCamManual(){
+  cam.pan=+document.getElementById('cam-pan-sl').value;
+  cam.tilt=+document.getElementById('cam-tilt-sl').value;
+  document.getElementById('cam-pan-v').textContent=Math.round(cam.pan)+'°';
+  document.getElementById('cam-tilt-v').textContent=Math.round(cam.tilt)+'°';
+  updateTeensy();
+}
+function setCamPanTilt(p,t){
+  cam.pan=p;cam.tilt=t;syncCamSliders();updateTeensy();
+}
+let sweepRunning=false;
+function toggleSweep(){
+  sweepRunning=!sweepRunning;
+  const btn=document.getElementById('sweep-btn');
+  btn.classList.toggle('act',sweepRunning);
+  btn.textContent=sweepRunning?'Stop sweep':'Auto sweep';
+  if(sweepRunning)log('Camera sweep started','ok');
+  else log('Camera sweep stopped','w');
+}
+
+// ── Teensy output ──────────────────────────────────────────────
+function updateTeensy(){
+  const parts=[];
+  LEGS.forEach((l,li)=>l.J.forEach((v,ji)=>parts.push(`${li*3+ji+1}:${Math.round(v)}`)));
+  parts.push(`19:${Math.round(cam.pan)}`,`20:${Math.round(cam.tilt)}`);
+  document.getElementById('tsy-out').textContent='CMD:'+parts.join(',');
+}
+
+// ── Canvas drawing ─────────────────────────────────────────────
+const canvas=document.getElementById('sim');
+const ctx=canvas.getContext('2d');
+
+function resize(){
+  canvas.width=canvas.offsetWidth;
+  canvas.height=canvas.offsetHeight;
+}
+
+function worldToScreen(wx,wy){
+  const cx=canvas.width/2,cy=canvas.height/2;
+  return {x:cx+wx*3,y:cy+wy*3};
+}
+
+function draw(){
+  const W=canvas.width,H=canvas.height;
+  ctx.fillStyle='#070a0d';ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,0.025)';ctx.lineWidth=0.5;
+  const gs=24;
+  const ox=(W/2+bot.x*3)%gs,oy=(H/2+bot.y*3)%gs;
+  for(let x=ox-gs;x<W;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=oy-gs;y<H;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const cx=W/2,cy=H/2;
+  const ang=bot.angle*Math.PI/180;
+
+  // Trail
+  const sp=worldToScreen(bot.x,bot.y);
+  trailPoints.push({x:sp.x,y:sp.y});
+  if(trailPoints.length>TRAIL_MAX)trailPoints.shift();
+  if(trailPoints.length>1){
+    ctx.beginPath();ctx.moveTo(trailPoints[0].x,trailPoints[0].y);
+    for(let i=1;i<trailPoints.length;i++){
+      ctx.lineTo(trailPoints[i].x,trailPoints[i].y);
+      const a=i/trailPoints.length;
+      ctx.strokeStyle=`rgba(0,212,170,${a*0.25})`;ctx.lineWidth=1.5;ctx.lineCap='round';
+      ctx.stroke();ctx.beginPath();ctx.moveTo(trailPoints[i].x,trailPoints[i].y);
+    }
+  }
+
+  // Camera FOV
+  const panA=ang+(cam.pan-90)*Math.PI/180;
+  const tiltFactor=Math.max(0.08,(cam.tilt+45)/135);
+  const fovAngle=55*Math.PI/180;
+  const fovR=tiltFactor*95+15;
+  ctx.beginPath();ctx.moveTo(cx,cy);
+  ctx.arc(cx,cy,fovR,panA-fovAngle/2,panA+fovAngle/2);
+  ctx.closePath();
+  ctx.fillStyle='rgba(0,212,170,0.04)';ctx.fill();
+  ctx.strokeStyle='rgba(0,212,170,0.15)';ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,cy);
+  ctx.lineTo(cx+Math.cos(panA)*fovR,cy+Math.sin(panA)*fovR);
+  ctx.strokeStyle='rgba(0,212,170,0.35)';ctx.lineWidth=1.5;ctx.stroke();
+
+  // Camera pan indicator ring
+  ctx.beginPath();ctx.arc(cx,cy,fovR+8,0,Math.PI*2);
+  ctx.strokeStyle='rgba(0,212,170,0.06)';ctx.lineWidth=0.5;ctx.stroke();
+
+  // Bot frame
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(ang);
+
+  // Body ellipse
+  ctx.beginPath();ctx.ellipse(0,0,22,17,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(0,212,170,0.07)';ctx.fill();
+  ctx.strokeStyle='rgba(0,212,170,0.4)';ctx.lineWidth=1.5;ctx.stroke();
+
+  // Head indicator
+  ctx.beginPath();ctx.arc(0,-17,4,0,Math.PI*2);
+  ctx.fillStyle='rgba(0,212,170,0.5)';ctx.fill();
+
+  // Camera mast
+  ctx.beginPath();ctx.arc(0,-3,3,0,Math.PI*2);
+  ctx.fillStyle='#00d4aa';ctx.fill();
+
+  // Draw all 6 legs
+  LEGS.forEach((leg,li)=>{
+    const la0=leg.a*Math.PI/180;
+    const coxa=leg.J[0]*Math.PI/180*0.5;
+    const femurNorm=(leg.J[1]+60)/120;
+    const tibiaFactor=1+(leg.J[2]*0.004);
+    const lift=legState[li].lift;
+
+    const od=32;
+    const ox2=Math.cos(la0)*od,oy2=Math.sin(la0)*od;
+    const la=la0+coxa;
+    const reach=34+femurNorm*16;
+    const kx=ox2+Math.cos(la)*reach*0.45;
+    const ky=oy2+Math.sin(la)*reach*0.45;
+    const tx=ox2+Math.cos(la)*reach*tibiaFactor;
+    const ty=oy2+Math.sin(la)*reach*tibiaFactor;
+
+    // Shadow (grounded foot)
+    if(lift<0.3){
+      ctx.beginPath();ctx.ellipse(tx,ty+1,4,2,0,0,Math.PI*2);
+      ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fill();
+    }
+
+    // Coxa segment
+    ctx.beginPath();ctx.moveTo(ox2,oy2);ctx.lineTo(kx,ky);
+    ctx.strokeStyle=leg.c+'aa';ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+
+    // Tibia segment (alpha = lift state)
+    const alpha=lift>0.3?'66':'99';
+    ctx.beginPath();ctx.moveTo(kx,ky);ctx.lineTo(tx,ty);
+    ctx.strokeStyle=leg.c+alpha;ctx.lineWidth=2;ctx.stroke();
+
+    // Knee joint
+    ctx.beginPath();ctx.arc(kx,ky,2.5,0,Math.PI*2);
+    ctx.fillStyle=leg.c;ctx.fill();
+
+    // Foot — white when lifted
+    ctx.beginPath();ctx.arc(tx,ty,lift>0.5?4.5:3,0,Math.PI*2);
+    ctx.fillStyle=lift>0.4?'rgba(255,255,255,0.9)':leg.c;ctx.fill();
+
+    // Leg label
+    if(li===selLeg&&ctrlMode==='leg'){
+      ctx.beginPath();ctx.arc(tx,ty,8,0,Math.PI*2);
+      ctx.strokeStyle=leg.c;ctx.lineWidth=1.5;ctx.stroke();
+    }
+    ctx.fillStyle=leg.c+'cc';ctx.font='7px '+getComputedStyle(document.body).fontFamily;
+    ctx.textAlign='center';
+    ctx.fillText(leg.s,tx+Math.cos(la)*10,ty+Math.sin(la)*10+2.5);
+  });
+
+  // Selected leg highlight in leg mode
+  if(ctrlMode==='leg'){
+    const leg=LEGS[selLeg];
+    const la0=leg.a*Math.PI/180+leg.J[0]*Math.PI/180*0.5;
+    const od=32;
+    ctx.beginPath();ctx.arc(Math.cos(leg.a*Math.PI/180)*od,Math.sin(leg.a*Math.PI/180)*od,6,0,Math.PI*2);
+    ctx.strokeStyle=leg.c;ctx.lineWidth=1.5;ctx.setLineDash([3,2]);ctx.stroke();ctx.setLineDash([]);
+  }
+
+  ctx.restore();
+
+  // Centre dot
+  ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fillStyle='#00d4aa';ctx.fill();
+
+  // Compass
+  const compassX=W-36,compassY=H-36;
+  ctx.beginPath();ctx.arc(compassX,compassY,18,0,Math.PI*2);
+  ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=1;ctx.stroke();
+  const na=-ang;
+  ctx.beginPath();ctx.moveTo(compassX,compassY);
+  ctx.lineTo(compassX+Math.sin(na)*14,compassY-Math.cos(na)*14);
+  ctx.strokeStyle='rgba(248,81,73,0.8)';ctx.lineWidth=2;ctx.lineCap='round';ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.35)';ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='center';
+  ctx.fillText('N',compassX+Math.sin(na)*20,compassY-Math.cos(na)*20+3);
+
+  // Overlay labels
+  ctx.fillStyle='rgba(255,255,255,0.12)';ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='left';
+  ctx.fillText(`x:${bot.x.toFixed(1)} y:${bot.y.toFixed(1)} h:${Math.round(bot.angle)}° | cam pan:${Math.round(cam.pan)}° tilt:${Math.round(cam.tilt)}°`,10,H-8);
+}
+
+// ── Camera sweep in draw loop ──────────────────────────────────
+function updateSweep(){
+  if(!sweepRunning)return;
+  cam.pan=(cam.pan+1.5)%360;
+  syncCamSliders();
+}
+
+// ── Main loop ──────────────────────────────────────────────────
+let lastT=Date.now();
+function loop(){
+  const now=Date.now();
+  const dt=now-lastT;lastT=now;
+  resize();
+  stepBot(dt);
+  updateSweep();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// ── Keyboard ───────────────────────────────────────────────────
+const KEY_MAP={
+  w:'w',W:'w',
+  a:'a',A:'a',
+  s:'s',S:'s',
+  d:'d',D:'d',
+  q:'q',Q:'q',
+  e:'e',E:'e',
+  i:'i',I:'i',
+  j:'j',J:'j',
+  k:'k',K:'k',
+  l:'l',L:'l',
+};
+const KEY_VISUAL={w:'k-w',a:'k-a',s:'k-s',d:'k-d',q:'k-q',e:'k-e',i:'k-i',j:'k-j',k:'k-k',l:'k-l'};
+
+window.addEventListener('keydown',e=>{
+  // Tab cycles legs in leg mode
+  if(e.key==='Tab'){
+    e.preventDefault();
+    if(ctrlMode==='leg'){
+      selectLeg((selLeg+1)%6);
+    } else {
+      setControlMode('leg');selectLeg(0);
+    }
+    return;
+  }
+  if(e.key==='1') setControlMode('whole');
+  if(e.key==='2') setControlMode('leg');
+  if(e.key==='3') setControlMode('cam');
+  if(e.key===' '){e.preventDefault();Object.keys(moving).forEach(k=>moving[k]=false);return;}
+
+  // Camera mode auto-switches for I/J/K/L
+  if(['i','I','j','J','k','K','l','L'].includes(e.key)&&ctrlMode!=='cam'){
+    setControlMode('cam');
+  }
+
+  const mk=KEY_MAP[e.key];
+  if(mk!==undefined){
+    moving[mk]=true;
+    const vid=KEY_VISUAL[mk];
+    if(vid)document.getElementById(vid)?.classList.add('active');
+    if(stopped&&ctrlMode==='whole'){
+      const names={w:'Moving forward',a:'Turning left',s:'Reversing',d:'Turning right',q:'Rotating left',e:'Rotating right'};
+      if(names[mk])log(names[mk],'i');
+    }
+  }
+});
+
+window.addEventListener('keyup',e=>{
+  const mk=KEY_MAP[e.key];
+  if(mk!==undefined){
+    moving[mk]=false;
+    const vid=KEY_VISUAL[mk];
+    if(vid)document.getElementById(vid)?.classList.remove('active');
+  }
+});
+
+// ── Bot reset ──────────────────────────────────────────────────
+function resetBot(){
+  bot={x:0,y:0,angle:0};
+  trailPoints=[];
+  LEGS.forEach(l=>{l.J=[0,-20,-60];});
+  legState=LEGS.map(()=>({lift:0,phase:0}));
+  setCamPanTilt(0,0);
+  updateTeensy();
+  log('Bot reset to origin','ok');
+}
+
+function eStop(){
+  Object.keys(moving).forEach(k=>moving[k]=false);
+  sweepRunning=false;
+  document.getElementById('sweep-btn').classList.remove('act');
+  document.getElementById('sweep-btn').textContent='Auto sweep';
+  LEGS.forEach(l=>l.J=[0,-20,-60]);
+  log('E-STOP — all motion halted','e');
+}
+
+// ── Log ───────────────────────────────────────────────────────
+function log(msg,t='i'){
+  const ts=new Date().toLocaleTimeString('en-GB',{hour12:false});
+  logs.push({ts,msg,t});if(logs.length>60)logs.shift();
+  const w=document.getElementById('logw');
+  w.innerHTML=logs.slice(-10).map(l=>`<div class="ll"><span class="lts">${l.ts}</span><span class="l${l.t}">${l.msg}</span></div>`).join('');
+  w.scrollTop=w.scrollHeight;
+}
+
+// ── Init ──────────────────────────────────────────────────────
+buildLegTabs();
+updateTeensy();
+log('Simulation ready','ok');
+log('WASD: move · Q/E: rotate · Tab: leg mode','i');
+log('I/J/K/L: camera · 1/2/3: switch mode','i');
+log('Space: stop · E-STOP: full halt','w');
+loop();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+silicone to software article in arcana (NTL)
+
+round robin, cyclic scheduler (mental model)
+
+memory constraint (6gb usable ram)
+run every sensor simultaneously
+diff code for every sensor
+versatile sample rate
+
+
+create a raw comtroller (basically simulation with all the 20 working servos)
